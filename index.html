@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Hijri Calendar Pro — accurate Umm al-Qura Islamic calendar with important Islamic days, countdowns, moon phases and a date converter.">
+<title>Hijri Calendar Pro — تقویمِ ہجری</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<style>
+:root{
+  --bg1:#08120e; --bg2:#0d1f18; --bg3:#10261d;
+  --card:rgba(255,255,255,.045); --card-br:rgba(230,196,106,.22);
+  --gold:#e6c46a; --gold2:#f5e3ac; --emerald:#1f8a70; --emerald2:#2fc39d;
+  --ink:#f2ead6; --ink-dim:#b9b09a; --ink-faint:#8a8574;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  --radius:20px;
+}
+html[data-theme="light"]{
+  --bg1:#f4eee0; --bg2:#efe6d2; --bg3:#f8f3e7;
+  --card:rgba(255,255,255,.72); --card-br:rgba(160,120,40,.25);
+  --ink:#243b30; --ink-dim:#5a6b5f; --ink-faint:#8a9188;
+  --gold:#a97c1e; --gold2:#c79a3a; --shadow:0 14px 40px rgba(120,90,30,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter','Noto Naskh Arabic',sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(47,195,157,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(230,196,106,.09), transparent 55%),
+    linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  background-attachment:fixed;
+  min-height:100vh;
+  transition:background .5s ease,color .3s ease;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23e6c46a' stroke-width='1'%3E%3Crect x='24' y='24' width='36' height='36'/%3E%3Crect x='24' y='24' width='36' height='36' transform='rotate(45 42 42)'/%3E%3Ccircle cx='42' cy='42' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand .moon{font-size:2.1rem;filter:drop-shadow(0 0 14px rgba(230,196,106,.5));animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+.brand h1{font-family:'Amiri',serif;font-size:1.55rem;line-height:1.15;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1 small{display:block;font-family:'Noto Naskh Arabic',serif;font-size:.95rem;color:var(--ink-dim);-webkit-text-fill-color:var(--ink-dim);letter-spacing:.02em}
+.hdr-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--card-br);background:var(--card);color:var(--ink);
+  padding:9px 15px;border-radius:12px;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;transition:.2s;backdrop-filter:blur(8px);
+}
+.btn:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(120deg,var(--emerald),#157a5f);border-color:transparent;color:#eafff7}
+html[data-theme="light"] .btn.primary{color:#f2fff9}
+.btn.primary:hover{filter:brightness(1.1);color:#fff}
+.btn.icon{padding:9px 11px;font-size:1rem}
+.card{
+  background:var(--card);border:1px solid var(--card-br);border-radius:var(--radius);
+  box-shadow:var(--shadow);backdrop-filter:blur(14px);padding:22px;
+}
+.hero{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:960px){.hero{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+.today-card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.today-card::after{content:"☪";position:absolute;right:-14px;bottom:-28px;font-size:8rem;opacity:.06}
+html[dir="rtl"] .today-card::after{right:auto;left:-14px}
+.kicker{font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--emerald2)}
+html[data-theme="light"] .kicker{color:#0e6b52}
+.today-hijri{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:2.5rem;font-weight:700;line-height:1.25;color:var(--gold)}
+html[dir="rtl"] .today-hijri{font-size:2.1rem}
+.today-greg{font-size:1rem;font-weight:600;color:var(--ink-dim)}
+.today-weekday{font-size:.9rem;color:var(--ink-faint)}
+.mini-card h3{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.moon-row{display:flex;align-items:center;gap:14px}
+.moon-emoji{font-size:3rem;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.moon-info{font-size:.9rem;line-height:1.55}
+.moon-info b{color:var(--gold)}
+.count-num{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 8px}
+.count-num .unit{background:rgba(0,0,0,.25);border:1px solid var(--card-br);border-radius:12px;padding:8px 10px;text-align:center;min-width:58px}
+html[data-theme="light"] .count-num .unit{background:rgba(120,90,30,.08)}
+.count-num .n{font-size:1.5rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.count-num .l{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+html[dir="rtl"] .count-num .l{letter-spacing:0;font-size:.7rem}
+.count-label{font-size:.9rem;font-weight:700;color:var(--emerald2);display:flex;align-items:center;gap:7px}
+html[data-theme="light"] .count-label{color:#0e6b52}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .nav{display:flex;align-items:center;gap:10px}
+.month-title{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.7rem;font-weight:700;color:var(--gold);text-align:center}
+.month-title small{display:block;font-family:'Inter',sans-serif;font-size:.8rem;color:var(--ink-faint);font-weight:500}
+select,input[type="number"]{
+  background:var(--card);border:1px solid var(--card-br);color:var(--ink);border-radius:11px;
+  padding:9px 12px;font:inherit;font-size:.88rem;outline:none;cursor:pointer;
+}
+select:focus,input:focus{border-color:var(--gold)}
+select option{background:var(--bg2);color:var(--ink)}
+.cal-card{padding:18px;margin-bottom:20px}
+.grid-head,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.grid-head .dh{padding:8px 4px;text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.grid-head .dh.fri{color:var(--gold)}
+.grid{gap:8px}
+.day{
+  position:relative;border:1px solid transparent;border-radius:14px;padding:9px 8px 7px;min-height:74px;
+  background:rgba(255,255,255,.03);transition:.18s;cursor:default;overflow:hidden;
+  display:flex;flex-direction:column;gap:2px;
+}
+html[data-theme="light"] .day{background:rgba(120,90,30,.05)}
+.day:hover{border-color:var(--card-br);transform:translateY(-2px)}
+.day.fri{background:rgba(230,196,106,.07)}
+.day.empty{background:transparent;min-height:0;border:none}
+.hd{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.22rem;font-weight:700;line-height:1.15}
+.gd{font-size:.68rem;color:var(--ink-faint);font-weight:600}
+.day.today{border-color:var(--gold);background:linear-gradient(150deg,rgba(230,196,106,.16),rgba(31,138,112,.10));box-shadow:0 0 0 1px var(--gold),0 8px 24px rgba(230,196,106,.18)}
+.day.today .hd{color:var(--gold)}
+.day.event{cursor:pointer}
+.day .ev{display:flex;align-items:center;gap:4px;margin-top:auto;font-size:.62rem;font-weight:700;color:var(--emerald2);line-height:1.2}
+html[data-theme="light"] .day .ev{color:#0e6b52}
+.day .ev .ico{font-size:.95rem}
+.day .ev span.lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.75rem;color:var(--ink-faint)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+html[dir="rtl"] .legend i{margin-right:0;margin-left:5px}
+.legend .l1{background:linear-gradient(150deg,rgba(230,196,106,.5),rgba(230,196,106,.2));border:1px solid var(--gold)}
+.legend .l2{background:rgba(47,195,157,.25);border:1px solid var(--emerald2)}
+.section-title{font-family:'Amiri',serif;font-size:1.3rem;color:var(--gold);margin:4px 0 14px;display:flex;align-items:center;gap:10px}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:26px}
+.event-card{display:flex;gap:13px;align-items:flex-start;padding:16px;cursor:pointer;transition:.2s}
+.event-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.event-card .ico{font-size:1.7rem;line-height:1}
+.event-card .nm{font-weight:700;font-size:.95rem;line-height:1.35}
+.event-card .dt{font-size:.78rem;color:var(--ink-dim);margin-top:3px;line-height:1.5}
+.event-card .in{font-size:.72rem;color:var(--emerald2);font-weight:700;margin-top:6px}
+html[data-theme="light"] .event-card .in{color:#0e6b52}
+.converter{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.converter{grid-template-columns:1fr}}
+.conv-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.conv-out{margin-top:14px;padding:13px 15px;border-radius:13px;background:rgba(47,195,157,.09);border:1px solid rgba(47,195,157,.3);font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.18rem;color:var(--gold);min-height:52px;display:flex;align-items:center}
+html[data-theme="light"] .conv-out{background:rgba(31,138,112,.08)}
+.overlay{position:fixed;inset:0;background:rgba(3,10,7,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.overlay.open{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{max-width:520px;width:100%;animation:pop .25s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .mhead{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.modal .mico{font-size:2.6rem}
+.modal h2{font-family:'Amiri','Noto Naskh Arabic',serif;color:var(--gold);font-size:1.6rem;line-height:1.3}
+.modal .mdates{font-size:.82rem;color:var(--ink-dim);margin-top:4px}
+.modal p{font-size:.92rem;line-height:1.75;color:var(--ink-dim);margin-bottom:12px}
+.modal h4{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald2);margin:14px 0 8px}
+html[dir="rtl"] .modal h4{letter-spacing:0;font-size:.9rem}
+.modal ul{list-style:none}
+.modal li{font-size:.88rem;line-height:1.6;padding:7px 11px;background:rgba(255,255,255,.04);border-radius:10px;margin-bottom:7px}
+html[data-theme="light"] .modal li{background:rgba(120,90,30,.06)}
+.modal .close{position:absolute;top:14px;right:14px}
+html[dir="rtl"] .modal .close{right:auto;left:14px}
+.modal .mbody{position:relative}
+footer{margin-top:34px;text-align:center;font-size:.75rem;color:var(--ink-faint);line-height:1.8}
+footer b{color:var(--gold)}
+html[dir="rtl"] .flip{transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="moon">🌙</div>
+    <h1 id="appTitle">Hijri Calendar Pro<small id="appSub">تقویمِ ہجری — Umm al-Qura Based</small></h1>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn" id="langBtn" title="Language">🌐 <span id="langLabel">اردو</span></button>
+    <button class="btn icon" id="themeBtn" title="Theme">☀️</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="card today-card">
+    <div class="kicker" data-i18n="todayKicker">Today</div>
+    <div class="today-hijri" id="todayHijri">—</div>
+    <div class="today-greg" id="todayGreg">—</div>
+    <div class="today-weekday" id="todayWeekday">—</div>
+  </div>
+
+  <div class="card mini-card">
+    <h3>🌔 <span data-i18n="moonTitle">Moon Phase</span></h3>
+    <div class="moon-row">
+      <div class="moon-emoji" id="moonEmoji">🌕</div>
+      <div class="moon-info" id="moonInfo">—</div>
+    </div>
+  </div>
+
+  <div class="card mini-card">
+    <h3>⏳ <span data-i18n="nextTitle">Next Important Day</span></h3>
+    <div class="count-label" id="nextName">—</div>
+    <div class="count-num" id="countdown"></div>
+    <div class="today-weekday" id="nextDate">—</div>
+  </div>
+</section>
+
+<div class="card cal-card">
+  <div class="toolbar">
+    <div class="nav">
+      <button class="btn icon flip" id="prevBtn" title="Previous">◀</button>
+      <button class="btn primary" id="todayBtn" data-i18n="todayBtn">Today</button>
+      <button class="btn icon flip" id="nextBtn" title="Next">▶</button>
+    </div>
+    <div class="month-title" id="monthTitle">—</div>
+    <div class="nav">
+      <select id="monthSel" aria-label="Month"></select>
+      <input type="number" id="yearInp" min="1343" max="1500" style="width:86px" aria-label="Year">
+      <button class="btn icon" id="goBtn" title="Go">⟳</button>
+    </div>
+  </div>
+
+  <div class="grid-head" id="gridHead"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="legend">
+    <span><i class="l1"></i><span data-i18n="legendToday">Today</span></span>
+    <span><i class="l2"></i><span data-i18n="legendEvent">Important Islamic day</span></span>
+  </div>
+</div>
+
+<h2 class="section-title">✦ <span data-i18n="eventsTitle">Important Islamic Days — Coming Up</span></h2>
+<div class="events-grid" id="eventsGrid"></div>
+
+<h2 class="section-title">✦ <span data-i18n="convTitle">Date Converter</span></h2>
+<div class="card">
+  <div class="converter">
+    <div>
+      <h3 style="font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)" data-i18n="convG2H">Gregorian → Hijri</h3>
+      <div class="conv-row">
+        <input type="date" id="gInp" style="background:var(--card);border:1px solid var(--card-br);color:var(--ink);border-radius:11px;padding:9px 12px;font:inherit">
+        <button class="btn primary" id="gBtn" data-i18n="convBtn">Convert</button>
+      </div>
+      <div class="conv-out" id="gOut">—</div>
+    </div>
+    <div>
+      <h3 style="font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)" data-i18n="convH2G">Hijri → Gregorian</h3>
+      <div class="conv-row">
+        <select id="hDay" aria-label="Day"></select>
+        <select id="hMonth" aria-label="Month"></select>
+        <input type="number" id="hYear" min="1343" max="1500" style="width:86px" aria-label="Year">
+        <button class="btn primary" id="hBtn" data-i18n="convBtn">Convert</button>
+      </div>
+      <div class="conv-out" id="hOut">—</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span data-i18n="footNote">Dates follow the Umm al-Qura calendar. Local moon sighting may shift a day (+/-1).</span><br>
+  <b>🌙 Hijri Calendar Pro</b> — <span data-i18n="footMade">Made with care for the Ummah</span>
+</footer>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card modal">
+    <div class="mbody">
+      <button class="btn icon close" id="modalClose" aria-label="Close">✕</button>
+      <div class="mhead">
+        <div class="mico" id="mIco">🌙</div>
+        <div><h2 id="mName">—</h2><div class="mdates" id="mDates">—</div></div>
+      </div>
+      <p id="mDesc">—</p>
+      <h4 data-i18n="deedsTitle">Recommended deeds</h4>
+      <ul id="mDeeds"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ core: Hijri <-> Gregorian ============ */
+const UMALQURA_MAX = 1500;
+let engine = "umalqura";
+let hFmt;
+function g2hRaw(date) {
+  const p = {};
+  for (const { type, value } of hFmt.formatToParts(date)) p[type] = value;
+  return { y: +p.year, m: +p.month, d: +p.day };
+}
+function tabularG2H(dt) {
+  let m = dt.getMonth() + 1, y = dt.getFullYear();
+  const day = dt.getDate();
+  if (m < 3) { y -= 1; m += 12; }
+  const a = Math.floor(y / 100);
+  const b = 2 - a + Math.floor(a / 4);
+  const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
+  return jdToIslamic(jd);
+}
+function jdToIslamic(jd) {
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+  const m = Math.floor((24 * l) / 709);
+  const d = l - Math.floor((709 * m) / 24);
+  const y = 30 * n + j - 30;
+  return { y, m, d };
+}
+function islamicToJDN(y, m, d) {
+  return Math.floor((11 * y + 3) / 30) + 354 * y + 30 * m - Math.floor((m - 1) / 2) + d + 1948440 - 385;
+}
+function jdnToGregorian(jd) {
+  let l = jd + 68569;
+  const n = Math.floor((4 * l) / 146097);
+  l = l - Math.floor((146097 * n + 3) / 4);
+  const i = Math.floor((4000 * (l + 1)) / 1461001);
+  l = l - Math.floor((1461 * i) / 4) + 31;
+  const j = Math.floor((80 * l) / 2447);
+  const day = l - Math.floor((2447 * j) / 80);
+  l = Math.floor(j / 11);
+  const month = j + 2 - 12 * l;
+  const year = 100 * (n - 49) + i + l;
+  return new Date(year, month - 1, day);
+}
+function g2h(date) {
+  if (engine === "umalqura" && date.getFullYear() >= 1882 && date.getFullYear() <= 2077) return g2hRaw(date);
+  return tabularG2H(date);
+}
+function h2g(hy, hm, hd) {
+  if (engine === "umalqura" && hy >= 1343 && hy <= UMALQURA_MAX) {
+    let d = jdnToGregorian(islamicToJDN(hy, hm, hd));
+    let fallback = d;
+    for (let i = 0; i < 90; i++) {
+      const h = g2hRaw(d);
+      if (h.y === hy && h.m === hm && h.d === hd) return d;
+      fallback = d;
+      const monthDiff = (h.y - hy) * 12 + (h.m - hm);
+      let step = monthDiff !== 0 ? monthDiff * 15 : (h.d - hd);
+      if (step === 0) step = 1;
+      step = Math.max(-5, Math.min(5, step));
+      d.setDate(d.getDate() - step);
+    }
+    return fallback;
+  }
+  return jdnToGregorian(islamicToJDN(hy, hm, hd));
+}
+function hijriMonthLength(hy, hm) {
+  const start = h2g(hy, hm, 1);
+  let ny = hy, nm = hm + 1;
+  if (nm > 12) { nm = 1; ny++; }
+  const end = h2g(ny, nm, 1);
+  return Math.round((end - start) / 86400000);
+}
+try {
+  hFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+  const t = g2hRaw(new Date(2024, 6, 7));
+  if (!(t.y === 1446 && t.m === 1 && t.d === 1)) engine = "tabular";
+} catch (e) { engine = "tabular"; }
+
+/* ============ i18n ============ */
+const I18N = {
+  en: {
+    dir: "ltr",
+    digits: s => String(s),
+    appTitle: "Hijri Calendar Pro", appSub: "تقویمِ ہجری — Umm al-Qura Based",
+    todayKicker: "Today", moonTitle: "Moon Phase", nextTitle: "Next Important Day",
+    todayBtn: "Today", legendToday: "Today", legendEvent: "Important Islamic day",
+    eventsTitle: "Important Islamic Days — Coming Up", convTitle: "Date Converter",
+    convG2H: "Gregorian → Hijri", convH2G: "Hijri → Gregorian", convBtn: "Convert",
+    deedsTitle: "Recommended deeds",
+    footNote: "Dates follow the Umm al-Qura calendar. Local moon sighting may shift a day (±1).",
+    footMade: "Made with care for the Ummah", langLabel: "اردو",
+    hijriMonths: ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"],
+    gregMonths: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+    weekdays: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    dayShorts: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+    units: ["Days","Hours","Minutes","Seconds"],
+    moonPhases: ["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"],
+    moonInfo: (n, ill, nm) => `<b>${n}</b><br>Illumination: <b>${ill}%</b><br>Next new moon: <b>${nm}</b> (approx. moon-sighting evening)`,
+    inLabel: "in", dayL: "days", todayIs: "Today is", yearWord: "AH",
+    sacredMonth: "Sacred month", bestDays: "Best ten days"
+  },
+  ur: {
+    dir: "rtl",
+    digits: s => String(s).replace(/[0-9]/g, c => "۰۱۲۳۴۵۶۷۸۹"[+c]),
+    appTitle: "ہجری تقویم پرو", appSub: "Umm al-Qura Based — ام القریٰ کی بنیاد پر",
+    todayKicker: "آج کا دن", moonTitle: "چاند کی حالت", nextTitle: "اگلا اہم دن",
+    todayBtn: "آج", legendToday: "آج", legendEvent: "اہم اسلامی دن",
+    eventsTitle: "اہم اسلامی ایام — آنے والے", convTitle: "تاریخ تبدیل کرنے والا",
+    convG2H: "عیسوی → ہجری", convH2G: "ہجری → عیسوی", convBtn: "تبدیل کریں",
+    deedsTitle: "موصوف اعمال",
+    footNote: "تاریخیں ام القریٰ کیلنڈر کے مطابق ہیں۔ مقامی رویتِ ہلال کی بنا پر ایک دن کا فرق ہو سکتا ہے۔",
+    footMade: "امت کے لیے محبت سے تیار کردہ", langLabel: "العربية",
+    hijriMonths: ["محرّم","صفر","ربیع الاول","ربیع الثانی","جمادی الاولیٰ","جمادی الآخرہ","رجب","شعبان","رمضان المبارک","شوال المکرّم","ذوالقعدہ","ذوالحجّہ"],
+    gregMonths: ["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"],
+    weekdays: ["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"],
+    dayShorts: ["اتوار","پیر","منگل","بدھ","جمعرات","جمعہ","ہفتہ"],
+    units: ["دن","گھنٹے","منٹ","سیکنڈ"],
+    moonPhases: ["نیا چاند","بڑھتا ہلال","پہلی چوکڑی","بڑھتا چاند","پورا چاند","گھٹتا چاند","آخری چوکڑی","گھٹتا ہلال"],
+    moonInfo: (n, ill, nm) => `<b>${n}</b><br>روشنی: <b>${ill}٪</b><br>اگلا نیا چاند: <b>${nm}</b> (رویت کی شام — تخمینہ)`,
+    inLabel: "بعد میں", dayL: "دن", todayIs: "آج ہے", yearWord: "ھجری",
+    sacredMonth: "حرمت والا مہینہ", bestDays: "بہترین دس دن"
+  },
+  ar: {
+    dir: "rtl",
+    digits: s => String(s).replace(/[0-9]/g, c => "٠١٢٣٤٥٦٧٨٩"[+c]),
+    appTitle: "تقويم الهجرة برو", appSub: "تقويم أم القرى — الهجري",
+    todayKicker: "اليوم", moonTitle: "طور القمر", nextTitle: "المناسبة القادمة",
+    todayBtn: "اليوم", legendToday: "اليوم", legendEvent: "يوم إسلامي مهم",
+    eventsTitle: "الأيام الإسلامية المهمة — القادمة", convTitle: "محوّل التاريخ",
+    convG2H: "ميلادي → هجري", convH2G: "هجري → ميلادي", convBtn: "تحويل",
+    deedsTitle: "أعمال مستحبة",
+    footNote: "التواريخ وفق تقويم أم القرى، وقد تختلف يومًا واحدًا حسب رؤية الهلال محليًا.",
+    footMade: "صُنع بمحبة للأمة", langLabel: "اردو",
+    hijriMonths: ["محرّم","صفر","ربيع الأول","ربيع الثاني","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوّال","ذو القعدة","ذو الحجّة"],
+    gregMonths: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+    weekdays: ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],
+    dayShorts: ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"],
+    units: ["يوم","ساعة","دقيقة","ثانية"],
+    moonPhases: ["محاق","هلال متزايد","التربيع الأول","أحدب متزايد","بدر","أحدب متناقص","التربيع الأخير","هلال متناقص"],
+    moonInfo: (n, ill, nm) => `<b>${n}</b><br>الإضاءة: <b>${ill}%</b><br>المحاق القادم: <b>${nm}</b> (تقريبيًا ليلة الرؤية)`,
+    inLabel: "بعد", dayL: "يوم", todayIs: "اليوم هو", yearWord: "هـ",
+    sacredMonth: "شهر حرام", bestDays: "أفضل العشر"
+  }
+};
+
+/* ============ data: important days ============ */
+const EVENTS = [
+  { m: 1, d: 1, icon: "🌙",
+    en: { name: "Islamic New Year", desc: "The Hijri year begins, commemorating the migration (Hijrah) of the Prophet Muhammad ﷺ from Makkah to Madinah — the moment the Ummah received its own calendar and identity.",
+      deeds: ["Make dua for a blessed new year", "Reflect on the lessons of the Hijrah", "Recite the dua at the turn of the year"] },
+    ur: { name: "نئے اسلامی سال کا آغاز", desc: "ہجری سال کا آغاز۔ یاد دلاتا ہے نبی کریم ﷺ کی مکہ سے مدینہ ہجرت کی — وہ لمحہ جب امت کو اپنا تقویم اور شناخت ملی۔",
+      deeds: ["نئے سال کے لیے دعائے خیر کریں", "ہجرت کے اسباق پر غور و فکر کریں", "سال کے آغاز کی دعا پڑھیں"] },
+    ar: { name: "رأس السنة الهجرية", desc: "يبدأ العام الهجري الجديد إحياءً لذكرى هجرة النبي محمد ﷺ من مكة إلى المدينة — اللحظة التي نالت فيها الأمة تقويمها وهُويتها.",
+      deeds: ["الدعاء بعام مبارك", "التأمل في دروس الهجرة", "قراءة دعاء تغيير العام"] } },
+  { m: 1, d: 10, icon: "🤲",
+    en: { name: "Day of Ashura", desc: "The 10th of Muharram. A day of fasting deeply loved by the Prophet ﷺ — remember the sacrifice of Imam Hussain رضی اللہ عنہ at Karbala and the deliverance of Musa علیہ السلام.",
+      deeds: ["Fast on the 9th (Tasu'a) and 10th of Muharram", "Give generously to the needy", "Remember the martyrs of Karbala and recite Salawat"] },
+    ur: { name: "یومِ عاشورہ (10 محرم)", desc: "10 محرم — روزے کی بڑی اہمیت والا دن۔ امام حسین رضی اللہ عنہ کی کربلا میں قربانی اور موسیٰ علیہ السلام کی نجات کی یاد۔",
+      deeds: ["9 اور 10 محرم کا روزہ رکھیں", "غریبوں پر سخاوت کریں", "کربلا کے شہداء کی یاد میں درود و سلام پڑھیں"] },
+    ar: { name: "يوم عاشوراء", desc: "العاشر من محرم — يوم صيام أَحَبّه النبي ﷺ، وفيه تُذكَّر ضحية الإمام الحسين رضي الله عنه في كربلاء ونجاة موسى عليه السلام.",
+      deeds: ["الصيام يومَي التاسع (تاسوعاء) والعاشر", "الإحسان والكرم إلى الفقراء", "ذكر شهداء كربلاء وتلاوة الصلاة على النبي"] } },
+  { m: 3, d: 12, icon: "🕌",
+    en: { name: "Mawlid an-Nabi ﷺ", desc: "The 12th of Rabi al-Awwal, the birth of the Prophet Muhammad ﷺ — a mercy for all worlds. A day to increase Salawat and follow his Sunnah.",
+      deeds: ["Recite abundant Durood (Salawat) on the Prophet ﷺ", "Read and share his Seerah", "Emulate his character: honesty, mercy, kindness"] },
+    ur: { name: "عید میلاد النبی ﷺ", desc: "12 ربیع الاول — نبی کریم ﷺ کی پیدائش، ساری کائنات کے لیے رحمت۔ درود و سلام کی کثرت اور سنت پر عمل کا دن۔",
+      deeds: ["درود و سلام کی کثرت کریں", "سیرتِ نبوی پڑھیں اور سنائیں", "آپ ﷺ کے اخلاق اپنائیں: سچائی، رحم دلی، نرمی"] },
+    ar: { name: "المولد النبوي الشريف", desc: "الثاني عشر من ربيع الأول، مولد النبي محمد ﷺ — رحمة للعالمين. يوم لتكثير الصلاة على النبي واتباع سنته.",
+      deeds: ["تكثير الصلاة والسلام على النبي ﷺ", "قراءة السيرة النبوية ومشاركتها", "الاقتداء بأخلاقه: الصدق والرحمة والرفق"] } },
+  { m: 7, d: 27, icon: "🌠",
+    en: { name: "Al-Isra wal-Mi'raj", desc: "27 Rajab — the miraculous Night Journey and Ascension, when the Prophet ﷺ travelled to Bayt al-Maqdis and the heavens, and the Ummah was gifted the five daily prayers.",
+      deeds: ["Offer extra Nafl prayers tonight", "Send Durood and Salam", "Be punctual with the five daily Salah — the gift of Mi'raj"] },
+    ur: { name: "شبِ معراج (27 رجب)", desc: "27 رجب — راتِ معراج، جب نبی ﷺ بیت المقدس اور آسمانوں تک تشریف لے گئے اور امت کو پانچ وقت نماز کا تحفہ ملا۔",
+      deeds: ["آج رات نوافل نمازیں پڑھیں", "درود و سلام بھیجیں", "پانچ وقت نماز کی پابندی کریں — یہی معراج کا تحفہ ہے"] },
+    ar: { name: "الإسراء والمعراج", desc: "27 رجب — ليلة الإسراء والمعراج، حين أسري بالنبي ﷺ إلى بيت المقدس والسماوات وأُهديت الأمة الصلوات الخمس.",
+      deeds: ["قيام الليلة بالنوافل", "إرسال الصلاة والسلام", "المحافظة على الصلوات الخمس — هدية المعراج"] } },
+  { m: 8, d: 15, icon: "🌟",
+    en: { name: "Shab-e-Barat (Mid-Sha'ban)", desc: "The 15th of Sha'ban — a blessed night in which deeds are raised and mercy descends. A night of forgiveness before Ramadan arrives.",
+      deeds: ["Seek forgiveness (Istighfar) in abundance", "Offer Nafl prayers and recite Quran", "Make dua for the sick and the deceased"] },
+    ur: { name: "شبِ برات (15 شعبان)", desc: "15 شعبان — برکت والی رات جس میں اعمال اٹھائے جاتے ہیں اور رحمتیں نازل ہوتی ہیں۔ رمضان سے پہلے مغفرت کی رات۔",
+      deeds: ["کثرت سے استغفار کریں", "نوافل ادا کریں اور قرآن پڑھیں", "بیماروں اور مرحومین کے لیے دعا کریں"] },
+    ar: { name: "ليلة النصف من شعبان", desc: "الخامس عشر من شعبان — ليلة مباركة تُرفع فيها الأعمال وتنزل فيها الرحمة، وليلة مغفرة قبل قدوم رمضان.",
+      deeds: ["كثرة الاستغفار", "قيام النوافل وتلاوة القرآن", "الدعاء للمرضى والأموات"] } },
+  { m: 9, d: 1, icon: "📿",
+    en: { name: "Ramadan Begins", desc: "The month of the Quran, fasting, Taraweeh and multiplied rewards. The doors of Jannah are opened and the devils are chained.",
+      deeds: ["Begin fasting from the first dawn", "Aim to complete a full Quran recitation", "Give charity daily — even a little", "Pray Taraweeh and Tahajjud"] },
+    ur: { name: "رمضان المبارک کا آغاز", desc: "قرآن، روزے، تراویح اور مضاعف ثواب کا مہینہ۔ جنت کے دروازے کھل جاتے ہیں اور شیاطین باندھ دیے جاتے ہیں۔",
+      deeds: ["پہلی فجر سے روزے کا آغاز کریں", "پورے مہینے میں ایک قرآن ختم کرنے کی کوشش کریں", "روزانہ تھوڑا بھی صدقہ دیں", "تراویح اور تہجد پڑھیں"] },
+    ar: { name: "بداية شهر رمضان", desc: "شهر القرآن والصيام والتراويح والأجر المضاعف — تُفتح فيه أبواب الجنة وتُصفَد الشياطين.",
+      deeds: ["بدء الصيام من الفجر الأول", "ختم القرآن كاملًا خلال الشهر", "الصدقة يوميًا ولو بالقليل", "صلاة التراويح والتهجد"] } },
+  { m: 9, d: 27, icon: "✨",
+    en: { name: "Laylat al-Qadr", desc: "The Night of Decree — better than a thousand months, the night the Quran began to descend. Seek it in the last ten odd nights of Ramadan.",
+      deeds: ["Stay awake in worship tonight", "Recite: اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ العَفْوَ فَاعْفُ عَنِّي", "Give Sadaqah and feed the fasting", "Prepare a personal dua list"] },
+    ur: { name: "شبِ قدر (27 رمضان)", desc: "لیلۃ القدر — ہزار مہینوں سے بہتر رات، جس رات قرآن نازل ہونا شروع ہوا۔ رمضان کی آخری عشرے کی طاق راتوں میں تلاش کریں۔",
+      deeds: ["آج رات عبادت میں جاگ کر گزاریں", "پڑھیں: اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ العَفْوَ فَاعْفُ عَنِّي", "صدقہ دیں اور روزہ داروں کو کھلائیں", "اپنی دعاؤں کی فہرست تیار رکھیں"] },
+    ar: { name: "ليلة القدر", desc: "خير من ألف شهر، وفيها بدأ نزول القرآن. اطلبوها في الليالي العشر الأخيرة من رمضان.",
+      deeds: ["السهر لعبادة هذه الليلة", "الدعاء: اللهم إنك عفوٌّ تحب العفو فاعفُ عني", "الصدقة وإطعام الصائمين", "تجهيز لائحة دعاء شخصية"] } },
+  { m: 9, d: 29, icon: "🌙",
+    en: { name: "Chaand Raat (Eid Eve)", desc: "The last evening of Ramadan — the Shawwal moon is sighted, Takbeer fills the air and Eid preparations begin. Also the last chance to give Zakat al-Fitr.",
+      deeds: ["Look for the Shawwal crescent", "Pay Zakat al-Fitr before the Eid prayer", "Prepare for Eid: ghusl, best clothes, fragrance", "Keep reciting Takbeer"] },
+    ur: { name: "چاند رات (عید سے پہلی شام)", desc: "رمضان کی آخری شام — شوال کا چاند نظر آتا ہے، تکبیریں گونجتی ہیں اور عید کی تیاریاں ہوتی ہیں۔ زکوٰۃ الفطر کا آخری موقع۔",
+      deeds: ["شوال کا چاند دیکھنے کی کوشش کریں", "عید کی نماز سے پہلے زکوٰۃ الفطر ادا کریں", "عید کی تیاری کریں: غسل، بہترین کپڑے، خوشبو", "تکبیر پڑھنے میں مشغول رہیں"] },
+    ar: { name: "ليلة رؤية هلال الشوال", desc: "آخر مساء في رمضان — يُرى هلال الشوال وتُرفع التكبيرات وتبدأ استعدادات العيد، وهو آخر فرصة لإخراج زكاة الفطر.",
+      deeds: ["محاولة رؤية هلال الشوال", "إخراج زكاة الفطر قبل صلاة العيد", "الاستعداد للعيد: الاغتسال وأفضل الثياب والطيب", "المثابرة على التكبير"] } },
+  { m: 10, d: 1, icon: "🎉",
+    en: { name: "Eid al-Fitr", desc: "The festival of breaking the fast — a day of gratitude, gathering and joy after a month of worship.",
+      deeds: ["Take a bath and wear your best clothes", "Eat something sweet before the Eid prayer", "Attend the Eid prayer early", "Visit family, give gifts, forgive everyone"] },
+    ur: { name: "عید الفطر", desc: "روزیں کھولنے کی عید — عبادت بھرے مہینے کے بعد شکر گزاری، اجتماع اور خوشیوں کا دن۔",
+      deeds: ["غسل کریں اور بہترین کپڑے پہنیں", "عید کی نماز سے پہلے میٹھی چیز کھائیں", "جلد عید گاہ تشریف لے جائیں", "رشتہ داروں سے ملیں، تحائف دیں، سب کو معاف کریں"] },
+    ar: { name: "عيد الفطر", desc: "عيد فطر رمضان — يوم شكر ولقاء وفرح بعد شهر من العبادة.",
+      deeds: ["الاغتسال ولبس أفضل الثياب", "أكل شيء حلو قبل صلاة العيد", "المبادرة إلى صلاة العيد مبكرًا", "زيارة الأهل وإهداء الهدايا والعفو عن الجميع"] } },
+  { m: 12, d: 1, icon: "🕋",
+    en: { name: "Best Ten Days Begin (Dhul-Hijjah)", desc: "The first ten days of Dhul-Hijjah — the most beloved days to Allah. Hajj season, and days of fasting, dhikr and sacrifice.",
+      deeds: ["Fast the first nine days (especially the 9th)", "Recite Takbeer, Tahmeed and Tahleel in abundance", "Arrange your Qurbani in advance"] },
+    ur: { name: "بہترین دس دن کا آغاز (ذوالحجہ)", desc: "ذوالحجہ کے پہلے دس دن — اللہ کو سب سے محبوب دن۔ حج کا موسم اور روزے، ذکر اور قربانی کے دن۔",
+      deeds: ["پہلے نو دن روزہ رکھیں (خاص طور پر 9 تاریخ)", "کثرت سے تکبیر، تحمید اور تہلیل پڑھیں", "قربانی کا انتظام پہلے کر لیں"] },
+    ar: { name: "بداية العشر الأوائل (ذو الحجة)", desc: "أيام العشر الأوائل من ذي الحجة — أيام يحبها الله أكثر من سائر الأيام، وموسم الحج وأيام الصيام والذكر والنحر.",
+      deeds: ["الصيام في الأيام التسعة الأولى (خاصة اليوم التاسع)", "كثرة التكبير والتحميد والتهليل", "تهيئة الأضحية مسبقًا"] } },
+  { m: 12, d: 9, icon: "⛰️",
+    en: { name: "Day of Arafah", desc: "The greatest day of Hajj — pilgrims stand at Arafah. For those at home, fasting this day expiates two years of sins.",
+      deeds: ["Fast on the 9th of Dhul-Hijjah", "Make abundant dua — it is the day of forgiveness", "Recite Takbeer-e-Tashreeq after every prayer", "Send Durood in abundance"] },
+    ur: { name: "یومِ عرفہ (9 ذوالحجہ)", desc: "حج کا سب سے بڑا دن — حاجی عرفہ کے میدان میں کھڑے ہوتے ہیں۔ گھر پر رہنے والوں کے لیے اس دن کا روزہ دو سال کے گناہوں کا کفارہ ہے۔",
+      deeds: ["9 ذوالحجہ کا روزہ رکھیں", "کثرت سے دعا کریں — یہ مغفرت کا دن ہے", "ہر نماز کے بعد تکبیرِ تشریق پڑھیں", "درود شریف کی کثرت کریں"] },
+    ar: { name: "يوم عرفة", desc: "أعظم يوم الحج — يقف الحُجّاج في عرفة، ومن صام هذا اليوم في بيته كان كفّارة لسنتين من الذنوب.",
+      deeds: ["الصيام يوم التاسع من ذي الحجة", "كثرة الدعاء — إنه يوم مغفرة", "تكبير التشريق بعد كل صلاة", "كثرة الصلاة على النبي"] } },
+  { m: 12, d: 10, icon: "🐏",
+    en: { name: "Eid al-Adha", desc: "The festival of sacrifice — commemorating the devotion of Ibrahim علیہ السلام and Ismail علیہ السلام. A day of Qurbani, Takbeer, and sharing with the poor.",
+      deeds: ["Perform Qurbani (sacrifice)", "Recite Takbeer-e-Tashreeq during the days of Tashreeq", "Eat from your sacrifice first", "Share the meat with neighbours and the needy"] },
+    ur: { name: "عید الاضحیٰ (بقرعید)", desc: "قربانی کی عید — ابراہیم علیہ السلام اور اسماعیل علیہ السلام کی محبت و فرمانبرداری کی یاد۔ قربانی، تکبیر اور غریبوں سے گوشت بانٹنے کا دن۔",
+      deeds: ["قربانی ادا کریں", "ایام تشریق میں تکبیرِ تشریق پڑھیں", "سب سے پہلے اپنی قربانی کا گوشت کھائیں", "پڑوسیوں اور غریبوں میں گوشت تقسیم کریں"] },
+    ar: { name: "عيد الأضحى", desc: "عيد النحر — تخليدًا لتضحية إبراهيم عليه السلام وإسماعيل عليه السلام، ويوم أضحية وتكبير ومشاركة اللحم مع الفقراء.",
+      deeds: ["أداء الأضحية", "تكبير التشريق في أيام التشريق", "الأكل من الأضحية أولًا", "توزيع اللحم على الجيران والمحتاجين"] } }
+];
+const SACRED = [1, 7, 11, 12];
+
+/* ============ i18n helpers ============ */
+let lang = localStorage.getItem("hj-lang") || "en";
+let T = I18N[lang];
+const $ = id => document.getElementById(id);
+function monthName(m) { return T.hijriMonths[m - 1]; }
+function gregName(d) { return `${T.gregMonths[d.getMonth()]} ${T.digits(String(d.getDate()))}, ${T.digits(String(d.getFullYear()))}`; }
+function hijriLong(h) { return `${T.digits(String(h.d))} ${monthName(h.m)} ${T.digits(String(h.y))} ${T.yearWord}`; }
+function evLoc(ev) { return ev[lang] || ev.en; }
+
+/* ============ state ============ */
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const hToday = g2h(today);
+let viewY = hToday.y, viewM = hToday.m;
+
+/* ============ today card ============ */
+function renderToday() {
+  $("todayHijri").textContent = hijriLong(hToday);
+  $("todayGreg").textContent = gregName(today);
+  $("todayWeekday").textContent = T.todayIs + " " + T.weekdays[today.getDay()];
+}
+
+/* ============ moon ============ */
+function moonPhase() {
+  const synodic = 29.530588853;
+  const ref = Date.UTC(2000, 0, 6, 18, 14);
+  const now = Date.now();
+  const days = (now - ref) / 86400000;
+  const phase = (((days % synodic) + synodic) % synodic) / synodic;
+  const idx = Math.round(phase * 8) % 8;
+  const illum = Math.round((1 - Math.cos(2 * Math.PI * phase)) / 2 * 100);
+  const nextNew = new Date(ref + (Math.floor(days / synodic) + 1) * synodic * 86400000);
+  const emojis = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+  $("moonEmoji").textContent = emojis[idx];
+  $("moonInfo").innerHTML = T.moonInfo(T.moonPhases[idx], T.digits(String(illum)), gregName(nextNew));
+}
+
+/* ============ events ============ */
+function eventOccurrences() {
+  const list = [];
+  for (const ev of EVENTS) {
+    for (const y of [hToday.y - 1, hToday.y, hToday.y + 1]) {
+      const g = h2g(y, ev.m, ev.d);
+      if (!isNaN(g.getTime())) list.push({ ev, g, h: { y, m: ev.m, d: ev.d } });
+    }
+  }
+  return list;
+}
+function nextEvent() {
+  return eventOccurrences().filter(o => o.g >= today).sort((a, b) => a.g - b.g)[0];
+}
+function renderNext() {
+  const n = nextEvent();
+  if (!n) return;
+  $("nextName").textContent = n.ev.icon + " " + evLoc(n.ev).name;
+  $("nextDate").textContent = `${hijriLong(n.h)} — ${gregName(n.g)}`;
+  tick(n);
+}
+function tick(n) {
+  const end = new Date(n.g); end.setHours(23, 59, 59, 999);
+  let s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+  const days = Math.floor(s / 86400); s -= days * 86400;
+  const hrs = Math.floor(s / 3600); s -= hrs * 3600;
+  const min = Math.floor(s / 60); s -= min * 60;
+  const vals = [days, hrs, min, s];
+  $("countdown").innerHTML = vals.map((v, i) =>
+    `<div class="unit"><span class="n">${T.digits(String(v).padStart(2, "0"))}</span><span class="l">${T.units[i]}</span></div>`).join("");
+  window.__tickEvent = n;
+}
+setInterval(() => { if (window.__tickEvent) tick(window.__tickEvent); }, 1000);
+
+function renderEvents() {
+  const grid = $("eventsGrid");
+  const occ = eventOccurrences().filter(o => o.g >= today).sort((a, b) => a.g - b.g).slice(0, 8);
+  grid.innerHTML = occ.map((o, i) => `
+    <div class="card event-card" data-idx="${i}">
+      <div class="ico">${o.ev.icon}</div>
+      <div>
+        <div class="nm">${evLoc(o.ev).name}</div>
+        <div class="dt">${hijriLong(o.h)}<br>${gregName(o.g)}</div>
+        <div class="in">⏳ ${T.inLabel} ${T.digits(String(Math.round((o.g - today) / 86400000)))} ${T.dayL}</div>
+      </div>
+    </div>`).join("");
+  grid.querySelectorAll(".event-card").forEach(el => {
+    el.addEventListener("click", () => openModal(occ[+el.dataset.idx]));
+  });
+}
+
+/* ============ modal ============ */
+function openModal(o) {
+  const d = evLoc(o.ev);
+  $("mIco").textContent = o.ev.icon;
+  $("mName").textContent = d.name;
+  $("mDates").textContent = `${hijriLong(o.h)} • ${gregName(o.g)} • ${T.weekdays[o.g.getDay()]}`;
+  $("mDesc").textContent = d.desc;
+  $("mDeeds").innerHTML = d.deeds.map(x => `<li>✓ ${x}</li>`).join("");
+  $("overlay").classList.add("open");
+}
+$("modalClose").addEventListener("click", () => $("overlay").classList.remove("open"));
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) $("overlay").classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("overlay").classList.remove("open"); });
+
+/* ============ calendar grid ============ */
+function buildGridHead() {
+  $("gridHead").innerHTML = T.dayShorts.map((d, i) =>
+    `<div class="dh${i === 5 ? " fri" : ""}">${d}</div>`).join("");
+}
+function renderGrid() {
+  const grid = $("grid");
+  grid.innerHTML = "";
+  const first = h2g(viewY, viewM, 1);
+  const len = hijriMonthLength(viewY, viewM);
+  const last = h2g(viewY, viewM, len);
+  const startCol = first.getDay();
+  for (let i = 0; i < startCol; i++) {
+    const e = document.createElement("div"); e.className = "day empty"; grid.appendChild(e);
+  }
+  for (let day = 1; day <= len; day++) {
+    const g = new Date(first); g.setDate(first.getDate() + day - 1);
+    const isToday = g.getTime() === today.getTime();
+    const ev = EVENTS.find(e => e.m === viewM && e.d === day);
+    const cell = document.createElement("div");
+    cell.className = "day" + (g.getDay() === 5 ? " fri" : "") + (isToday ? " today" : "") + (ev ? " event" : "");
+    let evHtml = "";
+    if (ev) {
+      evHtml = `<div class="ev"><span class="ico">${ev.icon}</span><span class="lbl">${evLoc(ev).name}</span></div>`;
+    } else if (viewM === 12 && day >= 2 && day <= 8) {
+      evHtml = `<div class="ev"><span class="ico">🕋</span><span class="lbl">${T.bestDays}</span></div>`;
+    } else if (SACRED.includes(viewM) && viewM !== 9) {
+      evHtml = `<div class="ev"><span class="ico">🕌</span><span class="lbl">${T.sacredMonth}</span></div>`;
+    }
+    cell.innerHTML = `<div class="hd">${T.digits(String(day))}</div><div class="gd">${gregName(g)}</div>${evHtml}`;
+    if (ev) cell.addEventListener("click", () => openModal({ ev, g, h: { y: viewY, m: viewM, d: day } }));
+    grid.appendChild(cell);
+  }
+  $("monthTitle").innerHTML = `${monthName(viewM)} <span style="font-size:1.1rem">${T.digits(String(viewY))} ${T.yearWord}</span><small>${gregName(first)} — ${gregName(last)}</small>`;
+}
+function go(delta) {
+  viewM += delta;
+  if (viewM > 12) { viewM = 1; viewY++; }
+  if (viewM < 1) { viewM = 12; viewY--; }
+  viewY = Math.min(UMALQURA_MAX, Math.max(1343, viewY));
+  renderMonthSel(); renderGrid();
+}
+$("prevBtn").addEventListener("click", () => go(-1));
+$("nextBtn").addEventListener("click", () => go(1));
+$("todayBtn").addEventListener("click", () => { viewY = hToday.y; viewM = hToday.m; renderMonthSel(); renderGrid(); });
+$("goBtn").addEventListener("click", () => {
+  viewM = +$("monthSel").value;
+  viewY = Math.min(UMALQURA_MAX, Math.max(1343, +$("yearInp").value || hToday.y));
+  renderGrid();
+});
+$("monthSel").addEventListener("change", () => { viewM = +$("monthSel").value; renderGrid(); });
+function renderMonthSel() {
+  $("monthSel").innerHTML = T.hijriMonths.map((m, i) => `<option value="${i + 1}" ${viewM === i + 1 ? "selected" : ""}>${m}</option>`).join("");
+  $("yearInp").value = viewY;
+}
+
+/* ============ converter ============ */
+function initConverter() {
+  $("hDay").innerHTML = Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">${T.digits(String(i + 1))}</option>`).join("");
+  $("hMonth").innerHTML = T.hijriMonths.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+  $("hDay").value = hToday.d; $("hMonth").value = hToday.m; $("hYear").value = hToday.y;
+  const d = today;
+  $("gInp").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  $("gBtn").click(); $("hBtn").click();
+}
+$("gBtn").addEventListener("click", () => {
+  const v = $("gInp").value;
+  if (!v) return;
+  const parts = v.split("-").map(Number);
+  const g = new Date(parts[0], parts[1] - 1, parts[2]);
+  const h = g2h(g);
+  $("gOut").textContent = `${T.digits(String(h.d))} ${monthName(h.m)} ${T.digits(String(h.y))} ${T.yearWord} • ${T.weekdays[g.getDay()]}`;
+});
+$("hBtn").addEventListener("click", () => {
+  const y = Math.min(UMALQURA_MAX, Math.max(1343, +$("hYear").value || hToday.y));
+  const g = h2g(y, +$("hMonth").value, +$("hDay").value);
+  $("hOut").textContent = `${gregName(g)} • ${T.weekdays[g.getDay()]}`;
+});
+
+/* ============ language & theme ============ */
+let theme = localStorage.getItem("hj-theme") || "dark";
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  $("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("hj-theme", theme);
+}
+$("themeBtn").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; applyTheme(); });
+
+function applyLang() {
+  T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = T.dir;
+  localStorage.setItem("hj-lang", lang);
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[el.dataset.i18n] || el.textContent; });
+  $("langLabel").textContent = T.langLabel;
+  $("appTitle").childNodes[0].nodeValue = T.appTitle;
+  $("appSub").textContent = T.appSub;
+  renderToday(); buildGridHead(); renderMonthSel(); renderGrid(); renderNext(); renderEvents(); initConverter();
+}
+const LANG_CYCLE = ["en", "ur", "ar"];
+$("langBtn").addEventListener("click", () => { lang = LANG_CYCLE[(LANG_CYCLE.indexOf(lang) + 1) % LANG_CYCLE.length]; applyLang(); });
+
+/* ============ boot ============ */
+applyTheme();
+applyLang();
+moonPhase();
+</script>
+</body>
+</html>
