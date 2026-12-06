@@ -1,0 +1,16 @@
+{
+  "name": "Hijri Calendar Pro",
+  "short_name": "Hijri Pro",
+  "description": "Islamic Hijri calendar with Hanafi prayer times, Ramadan Sehri/Iftar times and important Islamic days.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08120e",
+  "theme_color": "#0d1f18",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
