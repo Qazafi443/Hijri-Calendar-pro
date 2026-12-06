@@ -160,6 +160,23 @@ html[dir="rtl"] .modal .close{right:auto;left:14px}
 footer{margin-top:34px;text-align:center;font-size:.75rem;color:var(--ink-faint);line-height:1.8}
 footer b{color:var(--gold)}
 html[dir="rtl"] .flip{transform:scaleX(-1)}
+.prayer-card{margin-bottom:20px}
+.p-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.p-head h3{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fiqh-note{margin-top:10px;text-align:center;font-size:.72rem;color:var(--gold)}
+.prayer-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media(max-width:760px){.prayer-grid{grid-template-columns:repeat(3,1fr)}}
+.pt{background:rgba(255,255,255,.03);border:1px solid transparent;border-radius:12px;padding:10px 6px;text-align:center;transition:.2s}
+html[data-theme="light"] .pt{background:rgba(120,90,30,.05)}
+.pt .pn{font-size:.68rem;font-weight:700;color:var(--ink-faint);letter-spacing:.04em}
+.pt .pv{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.12rem;font-weight:700;color:var(--ink);margin-top:3px}
+.pt.active{border-color:var(--emerald2);background:rgba(47,195,157,.12)}
+.pt.active .pv{color:var(--emerald2)}
+html[data-theme="light"] .pt.active .pv{color:#0e6b52}
+.pt .tag{font-size:.6rem;color:var(--gold);margin-top:2px;display:block}
+.next-prayer{margin-top:12px;font-size:.85rem;color:var(--ink-dim);text-align:center}
+.next-prayer b{color:var(--gold)}
+.day .ptline{font-size:.6rem;color:var(--gold);margin-top:2px;line-height:1.35;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -199,6 +216,16 @@ html[dir="rtl"] .flip{transform:scaleX(-1)}
     <div class="today-weekday" id="nextDate">—</div>
   </div>
 </section>
+
+<div class="card prayer-card">
+  <div class="p-head">
+    <h3>🕌 <span data-i18n="prayerTitle">Prayer Times</span> — <span id="prayerCity">Muzaffarabad</span></h3>
+    <div class="nav"><select id="citySel" aria-label="City"></select></div>
+  </div>
+  <div class="prayer-grid" id="prayerGrid"></div>
+  <div class="next-prayer" id="nextPrayerLine">—</div>
+  <div class="fiqh-note" id="fiqhNote">—</div>
+</div>
 
 <div class="card cal-card">
   <div class="toolbar">
@@ -375,6 +402,11 @@ const I18N = {
     moonPhases: ["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"],
     moonInfo: (n, ill, nm) => `<b>${n}</b><br>Illumination: <b>${ill}%</b><br>Next new moon: <b>${nm}</b> (approx. moon-sighting evening)`,
     inLabel: "in", dayL: "days", todayIs: "Today is", yearWord: "AH",
+    prayerTitle: "Prayer Times", nextPrayer: "Next:",
+    ampm: ["AM", "PM"],
+    pnames: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"],
+    fiqhNote: "Hanafi fiqh · Karachi method (Fajr 18° · Isha 18°) · Asr: Hanafi",
+    sehri: "Sehri ends", iftar: "Iftar", sehriShort: "Sehri", iftarShort: "Iftar",
     sacredMonth: "Sacred month", bestDays: "Best ten days"
   },
   ur: {
@@ -396,6 +428,11 @@ const I18N = {
     moonPhases: ["نیا چاند","بڑھتا ہلال","پہلی چوکڑی","بڑھتا چاند","پورا چاند","گھٹتا چاند","آخری چوکڑی","گھٹتا ہلال"],
     moonInfo: (n, ill, nm) => `<b>${n}</b><br>روشنی: <b>${ill}٪</b><br>اگلا نیا چاند: <b>${nm}</b> (رویت کی شام — تخمینہ)`,
     inLabel: "بعد میں", dayL: "دن", todayIs: "آج ہے", yearWord: "ھجری",
+    prayerTitle: "نماز کے اوقات", nextPrayer: "اگلی نماز:",
+    ampm: ["صبح", "شام"],
+    pnames: ["فجر", "طلوعِ آفتاب", "ظہر", "عصر", "مغرب", "عشاء"],
+    fiqhNote: "حنفی فقہ · طریقۂ کراچی (فجر 18° · عشاء 18°) · عصر: حنفی",
+    sehri: "سحری ختم", iftar: "افطار", sehriShort: "سحری", iftarShort: "افطار",
     sacredMonth: "حرمت والا مہینہ", bestDays: "بہترین دس دن"
   },
   ar: {
@@ -417,6 +454,11 @@ const I18N = {
     moonPhases: ["محاق","هلال متزايد","التربيع الأول","أحدب متزايد","بدر","أحدب متناقص","التربيع الأخير","هلال متناقص"],
     moonInfo: (n, ill, nm) => `<b>${n}</b><br>الإضاءة: <b>${ill}%</b><br>المحاق القادم: <b>${nm}</b> (تقريبيًا ليلة الرؤية)`,
     inLabel: "بعد", dayL: "يوم", todayIs: "اليوم هو", yearWord: "هـ",
+    prayerTitle: "أوقات الصلاة", nextPrayer: "الصلاة القادمة:",
+    ampm: ["ص", "م"],
+    pnames: ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"],
+    fiqhNote: "الفقه الحنفي · طريقة كراتشي (الفجر 18° · العشاء 18°) · العصر: حنفي",
+    sehri: "نهاية السحور", iftar: "الإفطار", sehriShort: "سحور", iftarShort: "إفطار",
     sacredMonth: "شهر حرام", bestDays: "أفضل العشر"
   }
 };
@@ -460,11 +502,11 @@ const EVENTS = [
       deeds: ["كثرة الاستغفار", "قيام النوافل وتلاوة القرآن", "الدعاء للمرضى والأموات"] } },
   { m: 9, d: 1, icon: "📿",
     en: { name: "Ramadan Begins", desc: "The month of the Quran, fasting, Taraweeh and multiplied rewards. The doors of Jannah are opened and the devils are chained.",
-      deeds: ["Begin fasting from the first dawn", "Aim to complete a full Quran recitation", "Give charity daily — even a little", "Pray Taraweeh and Tahajjud"] },
+      deeds: ["Begin fasting from the first dawn", "Aim to complete a full Quran recitation", "Give charity daily — even a little", "Pray Taraweeh and Tahajjud", "Check daily Sehri and Iftar times in the calendar (Ramadan view)"] },
     ur: { name: "رمضان المبارک کا آغاز", desc: "قرآن، روزے، تراویح اور مضاعف ثواب کا مہینہ۔ جنت کے دروازے کھل جاتے ہیں اور شیاطین باندھ دیے جاتے ہیں۔",
-      deeds: ["پہلی فجر سے روزے کا آغاز کریں", "پورے مہینے میں ایک قرآن ختم کرنے کی کوشش کریں", "روزانہ تھوڑا بھی صدقہ دیں", "تراویح اور تہجد پڑھیں"] },
+      deeds: ["پہلی فجر سے روزے کا آغاز کریں", "پورے مہینے میں ایک قرآن ختم کرنے کی کوشش کریں", "روزانہ تھوڑا بھی صدقہ دیں", "تراویح اور تہجد پڑھیں", "کیلنڈر میں روزانہ سحری اور افطار کے اوقات دیکھیں (رمضان ویو)"] },
     ar: { name: "بداية شهر رمضان", desc: "شهر القرآن والصيام والتراويح والأجر المضاعف — تُفتح فيه أبواب الجنة وتُصفَد الشياطين.",
-      deeds: ["بدء الصيام من الفجر الأول", "ختم القرآن كاملًا خلال الشهر", "الصدقة يوميًا ولو بالقليل", "صلاة التراويح والتهجد"] } },
+      deeds: ["بدء الصيام من الفجر الأول", "ختم القرآن كاملًا خلال الشهر", "الصدقة يوميًا ولو بالقليل", "صلاة التراويح والتهجد", "تحقق من أوقات السحور والإفطار اليومية في التقويم (عرض رمضان)"] } },
   { m: 9, d: 27, icon: "✨",
     en: { name: "Laylat al-Qadr", desc: "The Night of Decree — better than a thousand months, the night the Quran began to descend. Seek it in the last ten odd nights of Ramadan.",
       deeds: ["Stay awake in worship tonight", "Recite: اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ العَفْوَ فَاعْفُ عَنِّي", "Give Sadaqah and feed the fasting", "Prepare a personal dua list"] },
@@ -578,7 +620,7 @@ function tick(n) {
     `<div class="unit"><span class="n">${T.digits(String(v).padStart(2, "0"))}</span><span class="l">${T.units[i]}</span></div>`).join("");
   window.__tickEvent = n;
 }
-setInterval(() => { if (window.__tickEvent) tick(window.__tickEvent); }, 1000);
+setInterval(() => { if (window.__tickEvent) tick(window.__tickEvent); prayerCountdown(); }, 1000);
 
 function renderEvents() {
   const grid = $("eventsGrid");
@@ -630,6 +672,11 @@ function renderGrid() {
     const g = new Date(first); g.setDate(first.getDate() + day - 1);
     const isToday = g.getTime() === today.getTime();
     const ev = EVENTS.find(e => e.m === viewM && e.d === day);
+    let ramHtml = "";
+    if (viewM === 9) {
+      const pt = prayerTimes(g, curCity());
+      ramHtml = `<div class="ptline">${T.sehriShort} ${fmtTime(pt.fajr)} · ${T.iftarShort} ${fmtTime(pt.maghrib)}</div>`;
+    }
     const cell = document.createElement("div");
     cell.className = "day" + (g.getDay() === 5 ? " fri" : "") + (isToday ? " today" : "") + (ev ? " event" : "");
     let evHtml = "";
@@ -640,7 +687,7 @@ function renderGrid() {
     } else if (SACRED.includes(viewM) && viewM !== 9) {
       evHtml = `<div class="ev"><span class="ico">🕌</span><span class="lbl">${T.sacredMonth}</span></div>`;
     }
-    cell.innerHTML = `<div class="hd">${T.digits(String(day))}</div><div class="gd">${gregName(g)}</div>${evHtml}`;
+    cell.innerHTML = `<div class="hd">${T.digits(String(day))}</div><div class="gd">${gregName(g)}</div>${evHtml}${ramHtml}`;
     if (ev) cell.addEventListener("click", () => openModal({ ev, g, h: { y: viewY, m: viewM, d: day } }));
     grid.appendChild(cell);
   }
@@ -690,6 +737,114 @@ $("hBtn").addEventListener("click", () => {
   $("hOut").textContent = `${gregName(g)} • ${T.weekdays[g.getDay()]}`;
 });
 
+/* ============ prayer times (Hanafi — Karachi method, PKT) ============ */
+const CITIES = [
+  { id: "muzaffarabad", lat: 34.3700, lng: 73.4711, n: { en: "Muzaffarabad (AJK)", ur: "مظفرآباد، آزاد کشمیر", ar: "مظفرآباد، كشمير" } },
+  { id: "rawalakot", lat: 33.8578, lng: 73.7604, n: { en: "Rawalakot (AJK)", ur: "راولاکوٹ، آزاد کشمیر", ar: "راوالاكوت، كشمير" } },
+  { id: "kotli", lat: 33.5183, lng: 73.9022, n: { en: "Kotli (AJK)", ur: "کوٹلی، آزاد کشمیر", ar: "كوتلي، كشمير" } },
+  { id: "mirpur", lat: 33.1478, lng: 73.7519, n: { en: "Mirpur (AJK)", ur: "میرپور، آزاد کشمیر", ar: "ميربور، كشمير" } },
+  { id: "islamabad", lat: 33.6844, lng: 73.0479, n: { en: "Islamabad", ur: "اسلام آباد", ar: "إسلام آباد" } },
+  { id: "lahore", lat: 31.5497, lng: 74.3436, n: { en: "Lahore", ur: "لاہور", ar: "لاهور" } },
+  { id: "karachi", lat: 24.8607, lng: 67.0011, n: { en: "Karachi", ur: "کراچی", ar: "كراتشي" } },
+  { id: "peshawar", lat: 34.0151, lng: 71.5249, n: { en: "Peshawar", ur: "پشاور", ar: "بيشاور" } },
+  { id: "quetta", lat: 30.1798, lng: 66.9750, n: { en: "Quetta", ur: "کوئٹہ", ar: "كويته" } },
+  { id: "gilgit", lat: 35.9208, lng: 74.3144, n: { en: "Gilgit", ur: "گلگت", ar: "غلغت" } }
+];
+const PKT = 5;
+const dtr = t => t * Math.PI / 180, rtd = r => r * 180 / Math.PI;
+function julianDay(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPos(jd) {
+  const D = jd - 2451545.0;
+  const g = (357.529 + 0.98560028 * D) % 360;
+  const q = (280.459 + 0.98564736 * D) % 360;
+  const L = (q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g))) % 360;
+  const e = 23.439 - 0.00000036 * D;
+  const RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15;
+  let eqt = q / 15 - RA;
+  while (eqt > 12) eqt -= 24;
+  while (eqt < -12) eqt += 24;
+  const decl = Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L)));
+  return { decl, eqt };
+}
+function hourT(sinAlt, decl, lat) {
+  const v = (sinAlt - Math.sin(decl) * Math.sin(lat)) / (Math.cos(decl) * Math.cos(lat));
+  if (v < -1 || v > 1) return null;
+  return rtd(Math.acos(v)) / 15;
+}
+function prayerTimes(date, city) {
+  const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) - city.lng / (15 * 24);
+  const { decl, eqt } = sunPos(jd);
+  const lat = dtr(city.lat);
+  const dhuhr = 12 - eqt + 2 / 60;
+  const base = PKT - city.lng / 15;
+  const H = sa => hourT(sa, decl, lat);
+  const fajr = dhuhr - H(-Math.sin(dtr(18)));
+  const sunrise = dhuhr - H(-Math.sin(dtr(0.833)));
+  const maghrib = dhuhr + H(-Math.sin(dtr(0.833))) + 2 / 60;
+  const isha = dhuhr + H(-Math.sin(dtr(18)));
+  const asrAlt = Math.atan(1 / (2 + Math.tan(Math.abs(lat - decl))));
+  const asr = dhuhr + H(Math.sin(asrAlt));
+  return { fajr: fajr + base, sunrise: sunrise + base, dhuhr: dhuhr + base, asr: asr + base, maghrib: maghrib + base, isha: isha + base };
+}
+let cityId = localStorage.getItem("hj-city") || "muzaffarabad";
+function curCity() { return CITIES.find(c => c.id === cityId) || CITIES[0]; }
+function fmtTime(h) {
+  if (h == null || isNaN(h)) return "--:--";
+  h = h - 24 * Math.floor(h / 24);
+  let hr = Math.floor(h), min = Math.round((h - hr) * 60);
+  if (min === 60) { hr = (hr + 1) % 24; min = 0; }
+  const h12 = hr % 12 === 0 ? 12 : hr % 12;
+  return T.digits(String(h12)) + ":" + T.digits(String(min).padStart(2, "0")) + " " + T.ampm[hr < 12 ? 0 : 1];
+}
+function renderPrayers() {
+  const city = curCity();
+  $("prayerCity").textContent = city.n[lang];
+  $("fiqhNote").textContent = T.fiqhNote;
+  $("citySel").innerHTML = CITIES.map(c => `<option value="${c.id}" ${c.id === cityId ? "selected" : ""}>${c.n[lang]}</option>`).join("");
+  const t = prayerTimes(today, city);
+  const order = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+  $("prayerGrid").innerHTML = order.map((k, i) => {
+    let tag = "";
+    if (hToday.m === 9) {
+      if (k === "fajr") tag = `<span class="tag">${T.sehri}</span>`;
+      if (k === "maghrib") tag = `<span class="tag">${T.iftar}</span>`;
+    }
+    return `<div class="pt" data-p="${k}"><div class="pn">${T.pnames[i]}</div><div class="pv">${fmtTime(t[k])}</div>${tag}</div>`;
+  }).join("");
+  prayerCountdown();
+}
+function prayerCountdown() {
+  const city = curCity();
+  const now = new Date();
+  const t0 = prayerTimes(today, city);
+  const order = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+  const dayTs = new Date(today).getTime();
+  let nextKey = null, ts = null;
+  for (const k of order) {
+    const cand = dayTs + t0[k] * 3600000;
+    if (t0[k] != null && cand > now.getTime()) { nextKey = k; ts = cand; break; }
+  }
+  if (!nextKey) {
+    const tm = new Date(today); tm.setDate(tm.getDate() + 1);
+    const t1 = prayerTimes(tm, city);
+    nextKey = "fajr";
+    ts = new Date(tm).getTime() + t1.fajr * 3600000;
+  }
+  document.querySelectorAll(".pt").forEach(el => el.classList.toggle("active", el.dataset.p === nextKey));
+  const diff = Math.max(0, ts - now.getTime());
+  const h = Math.floor(diff / 3600000), m = Math.floor(diff % 3600000 / 60000), s = Math.floor(diff % 60000 / 1000);
+  $("nextPrayerLine").innerHTML = `${T.nextPrayer} <b>${T.pnames[order.indexOf(nextKey)]}</b> — ${T.digits(String(h).padStart(2, "0"))}:${T.digits(String(m).padStart(2, "0"))}:${T.digits(String(s).padStart(2, "0"))}`;
+}
+$("citySel").addEventListener("change", () => {
+  cityId = $("citySel").value;
+  localStorage.setItem("hj-city", cityId);
+  renderPrayers(); renderGrid();
+});
+
 /* ============ language & theme ============ */
 let theme = localStorage.getItem("hj-theme") || "dark";
 function applyTheme() {
@@ -708,7 +863,7 @@ function applyLang() {
   $("langLabel").textContent = T.langLabel;
   $("appTitle").childNodes[0].nodeValue = T.appTitle;
   $("appSub").textContent = T.appSub;
-  renderToday(); buildGridHead(); renderMonthSel(); renderGrid(); renderNext(); renderEvents(); initConverter();
+  renderToday(); buildGridHead(); renderMonthSel(); renderGrid(); renderNext(); renderEvents(); initConverter(); renderPrayers();
 }
 const LANG_CYCLE = ["en", "ur", "ar"];
 $("langBtn").addEventListener("click", () => { lang = LANG_CYCLE[(LANG_CYCLE.indexOf(lang) + 1) % LANG_CYCLE.length]; applyLang(); });
